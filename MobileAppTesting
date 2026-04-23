@@ -1,0 +1,138 @@
+Understand API flow (frontend ↔ backend)
+ → Know how apps actually fetch and send data
+API testing using Postman
+ → Validate responses, status codes, data correctness
+Capture & debug network calls with Charles Proxy
+ → See what app is really doing behind UI
+Test on real devices (especially low-end phones)
+ → Catch lag, crashes, memory issues
+Device & OS fragmentation awareness
+ → Different screens, RAM, OS versions
+Network condition testing
+ → Slow, no internet, switching networks
+App lifecycle testing
+ → Background, foreground, interruptions (calls, notifications)
+Exploratory testing mindset
+ → Break flows, don’t just follow test cases
+Write clear, high-quality bug reports
+ → Steps, expected vs actual, logs, screenshots
+Log analysis (Android Logcat) via Android Studio
+ → Understand crashes, not just report them
+Basic performance testing
+ → App launch time, memory, CPU usage
+Risk-based testing
+ → Focus on login, payments, critical flows
+Data validation (UI vs API vs DB logic)
+ → Ensure consistency across layers
+Basic automation understanding (start with Appium)
+ → Know when and what to automate
+Real user simulation
+ → Low battery, multitasking, interruptions, messy usage
+Security testing basics (VERY IMPORTANT)
+→ Token handling, auth, sensitive data exposure
+
+
+Authentication & Login
+Check:
+Try login with:
+Wrong password
+Empty fields
+Very long input
+Observe API response:
+Does it reveal too much info?
+ (e.g., “user not found” vs “wrong password”)
+Try:
+Login → Logout → Press back button
+ 👉 Should NOT go back into account
+
+🔑 2. Token / Session Handling (HIGH IMPACT)
+Capture request using proxy:
+Look for:
+Auth token (JWT, session ID)
+Test:
+Use same token after logout
+Reuse token on another device
+👉 Expected:
+Token should expire / become invalid
+⚠️ Bug example:
+User still able to access account after logout using old token
+
+📡 3. Unauthorized API Access
+Using Postman:
+Take a working API
+Remove auth token
+Send request
+👉 Check:
+Does it still return data?
+⚠️ Critical bug if:
+API works without authentication
+
+🔄 4. Data Exposure in API
+Inspect response:
+Are you seeing:
+Passwords?
+Internal IDs?
+Unnecessary user data?
+👉 Only required data should be returned
+
+📱 5. Local Data Storage (On Device)
+Check if app stores sensitive data:
+SharedPreferences (Android)
+Local files
+Look for:
+Tokens
+Passwords
+Personal data
+⚠️ Bug if stored in plain text
+
+📜 6. Logs Leakage
+Using Logcat in Android Studio:
+Perform login / API calls
+Check logs for:
+Passwords
+Tokens
+Personal data
+👉 These should NEVER appear
+
+🌐 7. HTTPS & Secure Communication
+Using proxy:
+Check all APIs use:
+HTTPS (not HTTP)
+⚠️ Critical if:
+Any API is using HTTP
+
+🔁 8. Session Timeout
+Test:
+Login → stay idle (10–15 min)
+Try action again
+👉 Expected:
+Session expires → re-login required
+
+🔄 9. Input Validation (Basic Security)
+Try:
+Special characters (' OR 1=1)
+Long strings
+Scripts
+👉 Look for:
+Crashes
+Unexpected behavior
+
+📤 10. File Upload (if app supports)
+Upload:
+Large file
+Wrong file type (e.g., .exe instead of image)
+👉 Should be validated properly
+
+🔓 11. Authorization Check (Role-based)
+If app has roles (user/admin):
+Login as normal user
+Try accessing admin APIs
+👉 Should be restricted
+
+🔁 12. Replay Attack (Simple Version)
+Using Burp Suite:
+Capture request
+Send same request multiple times
+👉 Check:
+Does it repeat sensitive action? (e.g., payment)
+
